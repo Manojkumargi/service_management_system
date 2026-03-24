@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Update Request Status - SmartService{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 mt-5">
+        <div class="card shadow border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Update Status: #{{ request_obj.id }} - {{ request_obj.service_type }}</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Customer:</strong> {{ request_obj.customer.user.get_full_name }}</p>
+                <p><strong>Current Status:</strong> <span class="badge bg-secondary">{{ request_obj.status }}</span></p>
+                <hr>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">New Status</label>
+                        {{ form.status }}
+                        {{ form.status.errors }}
+                    </div>
+                    
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary mb-2">Save Update</button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    select {
+        display: block;
+        width: 100%;
+        padding: .5rem .75rem;
+        font-size: 1rem;
+        border: 1px solid #ced4da;
+        border-radius: .375rem;
+    }
+</style>
+{% endblock %}

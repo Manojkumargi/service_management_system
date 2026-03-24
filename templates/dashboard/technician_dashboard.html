@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Technician Dashboard - AquaCare Purifier Service{% endblock %}
+
+{% block content %}
+<div class="row mb-4 animate-fade-in">
+    <div class="col-12">
+        <h2 class="mb-3">Technician Dashboard</h2>
+        <hr>
+    </div>
+</div>
+
+<div class="row animate-fade-in delay-100">
+    <div class="col-md-12">
+        <div class="card shadow card-hover-lift">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Your Assigned Requests</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Service Type</th>
+                                <th>Purifier Details</th>
+                                <th>Customer Details</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Assigned On</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for assignment in assignments %}
+                            <tr>
+                                <td>{{ assignment.service_request.id }}</td>
+                                <td>{{ assignment.service_request.service_type }}</td>
+                                <td>
+                                    {{ assignment.service_request.purifier_model|default:"-" }}<br>
+                                    {% if assignment.service_request.issue_category %}
+                                        <small class="text-danger">{{ assignment.service_request.issue_category }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ assignment.service_request.customer.user.get_full_name }}<br>
+                                    <small class="text-muted"><i class="bi bi-telephone"></i> {{ assignment.service_request.customer.phone }}</small><br>
+                                    <small class="text-muted"><i class="bi bi-geo-alt"></i> {{ assignment.service_request.customer.address }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge border 
+                                        {% if assignment.service_request.priority == 'High' %}border-danger text-danger
+                                        {% elif assignment.service_request.priority == 'Medium' %}border-warning text-warning
+                                        {% else %}border-success text-success{% endif %}">
+                                        {{ assignment.service_request.priority }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if assignment.service_request.status == 'Assigned' %}bg-info text-dark
+                                        {% elif assignment.service_request.status == 'In Progress' %}bg-primary
+                                        {% elif assignment.service_request.status == 'Completed' %}bg-success
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ assignment.service_request.status }}
+                                    </span>
+                                </td>
+                                <td>{{ assignment.assigned_at|date:"M d, Y H:i" }}</td>
+                                <td>
+                                    {% if assignment.service_request.status != 'Completed' %}
+                                        <a href="{% url 'request_update' assignment.service_request.id %}" class="btn btn-sm btn-primary">Update Status</a>
+                                    {% else %}
+                                        <button class="btn btn-sm btn-secondary" disabled>Done</button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">You have no active assignments.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

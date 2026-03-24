@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Customer Dashboard - AquaCare Purifier Service{% endblock %}
+
+{% block content %}
+<div class="row mb-4 animate-fade-in">
+    <div class="col-8">
+        <h2 class="mb-3">My Dashboard</h2>
+    </div>
+    <div class="col-4 text-end">
+        <a href="{% url 'request_create' %}" class="btn btn-primary mt-2">Submit New Request</a>
+    </div>
+</div>
+
+<div class="row animate-fade-in delay-100">
+    <div class="col-md-12">
+        <div class="card shadow card-hover-lift">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> My Service History</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Service Type</th>
+                                <th>Purifier Details</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Submitted On</th>
+                                <th>Image Attached</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for req in requests %}
+                            <tr>
+                                <td>{{ req.id }}</td>
+                                <td>{{ req.service_type }}</td>
+                                <td>
+                                    {{ req.purifier_model|default:"-" }}<br>
+                                    {% if req.issue_category %}
+                                        <small class="text-danger">{{ req.issue_category }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ req.priority }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if req.status == 'Pending' %}bg-warning text-dark
+                                        {% elif req.status == 'Assigned' %}bg-info text-dark
+                                        {% elif req.status == 'In Progress' %}bg-primary
+                                        {% elif req.status == 'Completed' %}bg-success
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ req.status }}
+                                    </span>
+                                </td>
+                                <td>{{ req.created_at|date:"M d, Y H:i" }}</td>
+                                <td>
+                                    {% if req.image %}
+                                        <a href="{{ req.image.url }}" target="_blank" class="btn btn-sm btn-outline-info">View Image</a>
+                                    {% else %}
+                                        <span class="text-muted small">None</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">You have not submitted any service requests yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

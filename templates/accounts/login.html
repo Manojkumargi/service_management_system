@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login - AquaCare Purifier Service{% endblock %}
+
+{% block content %}
+<div class="row align-items-center justify-content-center" style="min-height: 80vh;">
+    <!-- Personal Photo Side -->
+    <div class="col-md-6 mb-4 mb-md-0 text-center animate-fade-in pe-md-4">
+        <div class="p-3 rounded-4 shadow-lg bg-dark d-flex align-items-center justify-content-center" style="min-height: 60vh;">
+            <img src="{% static 'images/my_photo.png' %}" alt="Personal Photo" class="img-fluid rounded-3 shadow" style="max-height: 70vh; object-fit: contain;">
+        </div>
+    </div>
+    
+    <!-- Login Form Side -->
+    <div class="col-md-5 animate-fade-in delay-200">
+        <div class="card shadow-lg border-0 rounded-4 card-hover-lift">
+            <div class="card-header bg-info text-white text-center py-4 border-0">
+                <h4 class="mb-0 fw-bold"><i class="bi bi-person-circle fs-3 d-block mb-2"></i> AquaCare Login</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label text-muted fw-semibold small text-uppercase">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <small class="form-text text-muted">{{ field.help_text }}</small>
+                            {% endif %}
+                            {% for error in field.errors %}
+                                <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle"></i> {{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-info btn-lg text-white fw-bold shadow-sm rounded-pill">Log In <i class="bi bi-box-arrow-in-right ms-1"></i></button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center bg-light py-4 border-0 rounded-bottom-4">
+                <span class="text-muted">Don't have an account?</span> <br>
+                <a href="{% url 'register' %}" class="fw-bold text-info text-decoration-none mt-2 d-inline-block border-bottom border-info border-2">Register as Customer</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* basic styling for form inputs since we aren't using crispy forms */
+    input, select, textarea {
+        display: block;
+        width: 100%;
+        padding: .375rem .75rem;
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: #212529;
+        background-color: #fff;
+        background-clip: padding-box;
+        border: 1px solid #ced4da;
+        appearance: none;
+        border-radius: .375rem;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Assign Technician - SmartService{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 mt-4">
+        
+        <div class="card shadow mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Request Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Service Type:</strong> {{ request_obj.service_type }}</p>
+                        <p><strong>Customer:</strong> {{ request_obj.customer.user.get_full_name }} ({{ request_obj.customer.phone }})</p>
+                        <p><strong>Priority:</strong> {{ request_obj.priority }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Description:</strong></p>
+                        <p class="text-muted border p-2">{{ request_obj.description }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow border-info">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Assign Technician</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Select Available Technician</label>
+                        {{ form.technician }}
+                        {{ form.technician.errors }}
+                    </div>
+                    
+                    <div class="d-flex justify-content-end">
+                        <a href="{% url 'request_list' %}" class="btn btn-secondary me-2">Cancel</a>
+                        <button type="submit" class="btn btn-info">Assign & Notify</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<style>
+    select {
+        display: block;
+        width: 100%;
+        padding: .5rem .75rem;
+        font-size: 1rem;
+        border: 1px solid #ced4da;
+        border-radius: .375rem;
+    }
+</style>
+{% endblock %}

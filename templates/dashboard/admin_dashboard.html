@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - AquaCare Purifier Service{% endblock %}
+
+{% block content %}
+<div class="row mb-4 animate-fade-in">
+    <div class="col-12">
+        <h2 class="mb-3">Admin Dashboard</h2>
+        <hr>
+    </div>
+</div>
+
+<div class="row mb-4 animate-fade-in delay-100">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white shadow card-hover-lift">
+            <div class="card-body">
+                <h5 class="card-title">Customers</h5>
+                <h3 class="card-text">{{ total_customers }}</h3>
+                <a href="{% url 'customer_list' %}" class="text-white text-decoration-none small">View Details &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white shadow card-hover-lift">
+            <div class="card-body">
+                <h5 class="card-title">Technicians</h5>
+                <h3 class="card-text">{{ total_technicians }}</h3>
+                <a href="{% url 'technician_list' %}" class="text-white text-decoration-none small">View Details &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white shadow card-hover-lift">
+            <div class="card-body">
+                <h5 class="card-title">Total Requests</h5>
+                <h3 class="card-text">{{ total_requests }}</h3>
+                <a href="{% url 'request_list' %}" class="text-white text-decoration-none small">View Details &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-dark shadow card-hover-lift">
+            <div class="card-body">
+                <h5 class="card-title">Pending Requests</h5>
+                <h3 class="card-text">{{ pending_requests }}</h3>
+                <a href="{% url 'request_list' %}?status=Pending" class="text-dark text-decoration-none small">View Details &rarr;</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row animate-fade-in delay-200">
+    <div class="col-md-6 mb-4">
+        <div class="card shadow h-100 card-hover-lift">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Request Status Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card shadow h-100 card-hover-lift">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Recent Requests</h5>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'request_list' %}">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Service Type</th>
+                                <th>Customer</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for req in recent_requests %}
+                            <tr>
+                                <td>{{ req.service_type }}</td>
+                                <td>{{ req.customer.user.first_name }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if req.status == 'Pending' %}bg-warning text-dark
+                                        {% elif req.status == 'Assigned' %}bg-info text-dark
+                                        {% elif req.status == 'In Progress' %}bg-primary
+                                        {% elif req.status == 'Completed' %}bg-success
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ req.status }}
+                                    </span>
+                                </td>
+                                <td>{{ req.created_at|date:"M d, Y" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">No recent requests</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var ctx = document.getElementById('statusChart').getContext('2d');
+        var myChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: {{ status_labels|safe }},
+                datasets: [{
+                    label: '# of Requests',
+                    data: {{ status_data|safe }},
+                    backgroundColor: [
+                        '#ffc107', // Pending
+                        '#0dcaf0', // Assigned
+                        '#0d6efd', // In Progress
+                        '#198754', // Completed
+                        '#6c757d'  // Cancelled
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

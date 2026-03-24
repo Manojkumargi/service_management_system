@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AquaCare - Genuine Service & Filters{% endblock %}
+
+{% block content %}
+<!-- Full Width Hero Section outside of the standard container -->
+</div> <!-- Temporarily closing the .container from base.html -->
+
+<section class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title animate-fade-in">Aquaguard</h1>
+        <h2 class="hero-subtitle animate-fade-in delay-100">GENUINE SERVICE & FILTERS</h2>
+        <p class="hero-tagline animate-fade-in delay-200">Pure water, safe family</p>
+        
+        <div class="hero-cta animate-fade-in delay-300">
+            <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg rounded-pill px-5 py-3 me-3 fw-bold">Buy AMC</a>
+            <a href="{% url 'login' %}" class="btn btn-dark btn-lg rounded-pill px-5 py-3 fw-bold">Book Service</a>
+        </div>
+    </div>
+</section>
+
+<!-- Re-open container for any subsequent standard content, or just close out -->
+<div class="container mt-5">
+{% endblock %}
